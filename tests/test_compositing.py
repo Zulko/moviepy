@@ -297,6 +297,35 @@ def test_slide_out():
             assert n_reds == n_reds_expected
 
 
+@pytest.mark.parametrize("side", ["left", "right", "top", "bottom"])
+@pytest.mark.parametrize("slide_in_first", [True, False])
+def test_slide_in_and_slide_out_combined(side, slide_in_first):
+    """SlideIn and SlideOut applied to the same clip must both take effect
+    (https://github.com/Zulko/moviepy/issues/2385)."""
+    clip = ColorClip(color=(255, 0, 0), size=(100, 60), duration=4).with_fps(10)
+    effects = [vfx.SlideIn(1, side), vfx.SlideOut(1, side)]
+    if not slide_in_first:
+        effects.reverse()
+    combined = clip.with_effects(effects)
+
+    slide_in_only = clip.with_effects([vfx.SlideIn(1, side)])
+    slide_out_only = clip.with_effects([vfx.SlideOut(1, side)])
+
+    for t in [0, 0.25, 0.5, 0.75]:
+        assert combined.pos(t) == slide_in_only.pos(t)
+    for t in [1, 2, 2.99]:
+        assert combined.pos(t) == slide_in_only.pos(t) == slide_out_only.pos(t)
+    for t in [3, 3.25, 3.5, 3.75, 4]:
+        assert combined.pos(t) == slide_out_only.pos(t)
+
+    # Halfway through each slide the clip is half off-screen.
+    frame_size = (100, 60)
+    for t in [0.5, 3.5]:
+        frame = CompositeVideoClip([combined], size=frame_size).get_frame(t)
+        n_red = int((frame[:, :, 0] == 255).sum())
+        assert n_red == 100 * 60 // 2
+
+
 def test_concatenate_with_masks(util):
     video_without_mask = (
         ColorClip(size=(10, 10), color=(255, 0, 0)).with_duration(1).with_fps(1)
