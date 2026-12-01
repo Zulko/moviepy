@@ -11,6 +11,9 @@ class SlideIn(Effect):
     Only works when the clip is included in a CompositeVideoClip,
     and if the clip has the same size as the whole composition.
 
+    Can be combined with ``SlideOut`` on the same clip: outside of its own
+    time window, the position set by the other slide effect is kept.
+
     Parameters
     ----------
 
@@ -57,4 +60,16 @@ class SlideIn(Effect):
             "bottom": lambda t: ("center", max(0, h * (1 - t / self.duration))),
         }
 
-        return clip.with_position(pos_dict[self.side])
+        slide_position = pos_dict[self.side]
+        previous_position = clip.pos
+        # If another slide effect already set the position (e.g. SlideOut),
+        # keep it outside of this effect's time window so both effects apply.
+        keep_previous = getattr(previous_position, "_is_slide_position", False)
+
+        def position(t):
+            if t < self.duration or not keep_previous:
+                return slide_position(t)
+            return previous_position(t)
+
+        position._is_slide_position = True
+        return clip.with_position(position)
