@@ -51,6 +51,53 @@ def test_audioclip_io(util):
     assert (output_array[len(input_array) :] == 0).all()
 
 
+def test_audioarrayclip_mono(util):
+    """AudioArrayClip with a mono (Nx1) array must keep the correct
+    duration and channel count (moviepy issue #2597: mono audio was
+    written at half speed because frames were returned as stereo
+    while the writer was told the clip is mono)."""
+    filename = os.path.join(util.TMP_DIR, "mono.wav")
+
+    # 1.5 seconds of mono audio at 22050 Hz (a non-integer duration,
+    # which avoids a pre-existing AudioFileClip boundary quirk at
+    # exact durations when reading the file back).
+    fps = 22050
+    duration = 1.5
+    t = np.arange(int(fps * duration)) / fps
+    input_array = (0.5 * np.sin(2 * np.pi * 440 * t)).astype(np.float32)[:, np.newaxis]
+    clip = AudioArrayClip(input_array, fps=fps)
+
+    assert clip.nchannels == 1
+    assert clip.duration == duration
+    np.testing.assert_array_equal(
+        clip.get_frame(np.array([0.0, 0.5, 1.0])), input_array[[0, 11025, 22050]]
+    )
+
+    clip.write_audiofile(filename, logger=None)
+    clip = AudioFileClip(filename)
+    assert clip.duration == pytest.approx(duration, abs=0.02)
+    # Read the written samples back with the stdlib wave module: the
+    # moviepy reader resamples everything to 44100 Hz stereo, so it
+    # cannot be used to compare the mono samples directly.
+    import wave
+
+    with wave.open(filename, "rb") as wav_file:
+        assert wav_file.getnchannels() == 1
+        assert wav_file.getframerate() == fps
+        assert wav_file.getnframes() == len(input_array)
+        raw = wav_file.readframes(wav_file.getnframes())
+    output_array = (
+        np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    )[:, np.newaxis]
+    np.testing.assert_array_almost_equal(output_array, input_array, decimal=3)
+
+    # to_soundarray() on a mono clip longer than one buffer must keep
+    # the (samples, 1) shape instead of spreading samples across columns.
+    long_array = np.zeros((2 * 44100, 1), dtype=np.float32)
+    long_clip = AudioArrayClip(long_array, fps=44100)
+    assert long_clip.to_soundarray().shape == (2 * 44100, 1)
+
+
 def test_concatenate_audioclips_render(util, mono_wave):
     """Concatenated AudioClips through ``concatenate_audioclips`` should return
     a clip that can be rendered to a file.

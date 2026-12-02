@@ -139,14 +139,18 @@ class AudioClip(Clip):
 
             max_duration = 1 * buffersize / fps
             if self.duration > max_duration:
-                stacker = np.vstack if self.nchannels == 2 else np.hstack
-                return stacker(
-                    tuple(
-                        self.iter_chunks(
-                            fps=fps, quantize=quantize, nbytes=2, chunksize=buffersize
-                        )
+                chunks = tuple(
+                    self.iter_chunks(
+                        fps=fps, quantize=quantize, nbytes=2, chunksize=buffersize
                     )
                 )
+                # Chunks are 2D (frames, channels) when the clip's frame
+                # function returns arrays (e.g. AudioArrayClip), and 1D for
+                # mono clips whose frame function returns flat arrays.
+                # Stack 2D chunks vertically so a mono (n, 1) chunk keeps
+                # its single channel instead of being spread across columns.
+                stacker = np.vstack if chunks[0].ndim == 2 else np.hstack
+                return stacker(chunks)
             else:
                 tt = np.arange(0, self.duration, 1.0 / fps)
         """
@@ -344,7 +348,7 @@ class AudioArrayClip(AudioClip):
             if isinstance(t, np.ndarray):
                 array_inds = np.round(self.fps * t).astype(int)
                 in_array = (array_inds >= 0) & (array_inds < len(self.array))
-                result = np.zeros((len(t), 2))
+                result = np.zeros((len(t), self.array.shape[1]))
                 result[in_array] = self.array[array_inds[in_array]]
                 return result
             else:
