@@ -83,7 +83,7 @@ By using the preview, you may have noticed that our clips not only contain video
 Step 4: Modify a Clip by Cutting Out a Part of It
 --------------------------------------------------
 
-After previewing the clips, we notice that the rodents' scene is a bit long. Let's modify the clip by removing a specific part. It would be nice to remove parts of the scene that we don't need. This is also quite a common task in video editing. To do so, we are going to use the ``with_section_cut_out`` method to remove a portion of the clip between ``00:06:00`` to ``00:10:00``.
+After previewing the clips, we notice that the rodents' scene is a bit long. Let's modify the clip by removing a specific part. It would be nice to remove parts of the scene that we don't need. This is also quite a common task in video editing. To do so, we are going to use the ``with_section_cut_out`` method to remove a portion of the clip from 4 to 10 seconds of the subclip.
 
 .. literalinclude:: /_static/code/getting_started/moviepy_10_minutes/trailer.py
    :language: python
