@@ -78,14 +78,16 @@ class FFMPEG_AudioReader:
         self.buffer_around(1)
 
     def initialize(self, start_time=0):
-        """Opens the file, creates the pipe."""
+        """Open the audio pipe at ``start_time``.
+
+        Avoid an input seek to zero, which can skip early audio when the
+        first video frame starts later than the audio stream.
+        """
         self.close()  # if any
 
         if start_time != 0:
             offset = min(1, start_time)
             i_arg = [
-                "-ss",
-                "%.05f" % (start_time - offset),
                 "-i",
                 ffmpeg_escape_filename(self.filename),
                 "-map",
@@ -94,6 +96,8 @@ class FFMPEG_AudioReader:
                 "-ss",
                 "%.05f" % offset,
             ]
+            if start_time > offset:
+                i_arg = ["-ss", "%.05f" % (start_time - offset)] + i_arg
         else:
             i_arg = ["-i", ffmpeg_escape_filename(self.filename), "-vn"]
 

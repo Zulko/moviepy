@@ -13,6 +13,8 @@ from moviepy.audio.AudioClip import (
     concatenate_audioclips,
 )
 from moviepy.audio.io.AudioFileClip import AudioFileClip
+from moviepy.config import FFMPEG_BINARY
+from moviepy.tools import subprocess_call
 
 
 def test_audioclip(util, mono_wave):
@@ -49,6 +51,38 @@ def test_audioclip_io(util):
         output_array[: len(input_array)], input_array, decimal=4
     )
     assert (output_array[len(input_array) :] == 0).all()
+
+
+def test_reread_audio_before_video_start(tmp_path):
+    """Reading a subclip twice should yield identical samples with delayed video."""
+    filename = str(tmp_path / "delayed_video.mov")
+    subprocess_call(
+        [
+            FFMPEG_BINARY,
+            "-itsoffset",
+            "2",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=size=16x16:rate=5:duration=2",
+            "-f",
+            "lavfi",
+            "-i",
+            "anoisesrc=sample_rate=8000:duration=4:seed=1",
+            "-c:v",
+            "mpeg4",
+            "-c:a",
+            "pcm_s16le",
+            filename,
+        ],
+        logger=None,
+    )
+
+    with AudioFileClip(filename, fps=8000, buffersize=8000) as audio:
+        clip = audio.subclipped(0.75, 3)
+        first = clip.to_soundarray(buffersize=1000)
+        second = clip.to_soundarray(buffersize=1000)
+        np.testing.assert_array_equal(first, second)
 
 
 def test_concatenate_audioclips_render(util, mono_wave):
