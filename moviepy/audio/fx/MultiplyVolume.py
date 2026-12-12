@@ -13,6 +13,9 @@ class MultiplyVolume(Effect):
     """Returns a clip with audio volume multiplied by the
     value `factor`. Can be applied to both audio and video clips.
 
+    The time range is relative to the clip, even when it has a nonzero start
+    time in a composition.
+
     Parameters
     ----------
 
@@ -56,19 +59,21 @@ class MultiplyVolume(Effect):
             self.end_time = convert_to_seconds(self.end_time)
 
     def _multiply_volume_in_range(self, factor, start_time, end_time, nchannels):
-        def factors_filter(factor, t):
-            return np.array([factor if start_time <= t_ <= end_time else 1 for t_ in t])
+        if end_time is None:
+            end_time = np.inf
 
-        def multiply_stereo_volume(get_frame, t):
-            return np.multiply(
-                get_frame(t),
-                np.array([factors_filter(factor, t) for _ in range(nchannels)]).T,
-            )
+        def multiply_volume(get_frame, t):
+            frames = np.asarray(get_frame(t))
+            factors = np.where((start_time <= t) & (t <= end_time), factor, 1)
+            # Broadcast one gain per time across channels, including constant
+            # stereo frames. Flat mono samples and mono rows need no extra axis.
+            if factors.ndim == 1 and (
+                nchannels > 1 or (frames.ndim == 2 and len(frames) == len(factors))
+            ):
+                factors = factors[:, np.newaxis]
+            return np.multiply(frames, factors)
 
-        def multiply_mono_volume(get_frame, t):
-            return np.multiply(get_frame(t), factors_filter(factor, t))
-
-        return multiply_mono_volume if nchannels == 1 else multiply_stereo_volume
+        return multiply_volume
 
     @audio_video_effect
     def apply(self, clip: Clip) -> Clip:
@@ -82,8 +87,8 @@ class MultiplyVolume(Effect):
         return clip.transform(
             self._multiply_volume_in_range(
                 self.factor,
-                clip.start if self.start_time is None else self.start_time,
-                clip.end if self.end_time is None else self.end_time,
+                0 if self.start_time is None else self.start_time,
+                clip.duration if self.end_time is None else self.end_time,
                 clip.nchannels,
             ),
             keep_duration=True,
