@@ -58,6 +58,23 @@ def test_background_clip_keeps_duration_and_audio(with_overlay):
     np.testing.assert_allclose(composite.audio.get_frame(2), [0.25])
 
 
+def test_background_audio_without_duration_can_be_rendered():
+    audio = AudioClip(lambda t: np.array([0.25]), fps=8000)
+    background = ColorClip((2, 2), color=(0, 0, 255)).with_audio(audio)
+    overlay = ColorClip((2, 2), color=(255, 0, 0), duration=1).with_audio(
+        AudioClip(lambda t: np.array([0.5]), duration=1, fps=8000)
+    )
+
+    with CompositeVideoClip([background, overlay], use_bgclip=True) as composite:
+        assert composite.audio.duration == composite.duration == 1
+        np.testing.assert_allclose(
+            composite.audio.to_soundarray(fps=4), np.full((4, 1), 0.75)
+        )
+
+    assert background.audio.duration is None
+    np.testing.assert_allclose(background.audio.get_frame(0), [0.25])
+
+
 def test_untimed_background_uses_overlay_duration():
     background = ColorClip((2, 2), color=(0, 0, 255))
     overlay = ColorClip((2, 2), color=(255, 0, 0), duration=1)

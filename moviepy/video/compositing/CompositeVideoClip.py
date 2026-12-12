@@ -128,9 +128,15 @@ class CompositeVideoClip(VideoClip):
             self.end = duration
 
         # compute audio
-        audioclips = [v.audio for v in clips if v.audio is not None]
+        audioclips = [v.audio for v in self.clips if v.audio is not None]
+        if use_bgclip and self.bg.audio is not None:
+            audioclips.insert(0, self.bg.audio)
         if audioclips:
             self.audio = CompositeAudioClip(audioclips)
+            # A generated background track can be unbounded. The mixed
+            # track still needs a finite end to render a finite video.
+            if use_bgclip and self.audio.duration is None and self.duration is not None:
+                self.audio = self.audio.with_duration(self.duration)
 
         # compute mask if necessary
         if transparent:
