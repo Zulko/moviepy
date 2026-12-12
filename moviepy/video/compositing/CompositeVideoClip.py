@@ -47,7 +47,8 @@ class CompositeVideoClip(VideoClip):
       Set to True if the first clip in the list should be used as the
       'background' on which all other clips are blitted. That first clip must
       have the same size as the final clip. If it has no transparency, the final
-      clip will have no mask.
+      clip will have no mask. Its audio and any defined end time still
+      contribute to the composite.
 
     is_mask
       Set to True if the composite clip is a mask.
@@ -117,13 +118,17 @@ class CompositeVideoClip(VideoClip):
 
         # compute duration
         ends = [clip.end for clip in self.clips]
-        if None not in ends:
+        # A static background can be untimed. In that case, let the
+        # overlays determine the duration as before.
+        if use_bgclip and self.bg.end is not None:
+            ends.append(self.bg.end)
+        if ends and None not in ends:
             duration = max(ends)
             self.duration = duration
             self.end = duration
 
         # compute audio
-        audioclips = [v.audio for v in self.clips if v.audio is not None]
+        audioclips = [v.audio for v in clips if v.audio is not None]
         if audioclips:
             self.audio = CompositeAudioClip(audioclips)
 

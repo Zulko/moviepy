@@ -44,6 +44,26 @@ def test_clips_array(util):
         )
 
 
+@pytest.mark.parametrize("with_overlay", [True, False])
+def test_background_clip_keeps_duration_and_audio(with_overlay):
+    audio = AudioClip(lambda t: np.array([0.25]), duration=3, fps=8000)
+    background = ColorClip((2, 2), color=(0, 0, 255), duration=3).with_audio(audio)
+    clips = [background]
+    if with_overlay:
+        clips.append(ColorClip((2, 2), color=(255, 0, 0), duration=1))
+
+    composite = CompositeVideoClip(clips, use_bgclip=True)
+    assert composite.duration == composite.end == 3
+    np.testing.assert_array_equal(composite.get_frame(2), background.get_frame(2))
+    np.testing.assert_allclose(composite.audio.get_frame(2), [0.25])
+
+
+def test_untimed_background_uses_overlay_duration():
+    background = ColorClip((2, 2), color=(0, 0, 255))
+    overlay = ColorClip((2, 2), color=(255, 0, 0), duration=1)
+    assert CompositeVideoClip([background, overlay], use_bgclip=True).duration == 1
+
+
 def test_clips_array_duration(util):
     filename = os.path.join(util.TMP_DIR, "test_clips_array.mp4")
 
