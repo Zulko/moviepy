@@ -1299,6 +1299,70 @@ def test_multiply_volume_audioclip(
         )
 
 
+@pytest.mark.parametrize("nchannels", [1, 2, 6])
+@pytest.mark.parametrize("factor", [0, 0.5, 2])
+def test_multiply_volume_range_scalar_samples(nchannels, factor):
+    def frame_function(t):
+        if nchannels == 1:
+            return 0.4 + np.zeros_like(t)
+        return np.full(np.shape(t) + (nchannels,), 0.4)
+
+    clip = AudioClip(frame_function, duration=1, fps=8)
+    transformed = clip.with_effects(
+        [afx.MultiplyVolume(factor, start_time=0.25, end_time=0.75)]
+    )
+    times = np.array([0.125, 0.25, 0.5, 0.75, 0.875])
+    expected = 0.4 * np.array([1, factor, factor, factor, 1])
+    if nchannels > 1:
+        expected = np.repeat(expected[:, None], nchannels, axis=1)
+
+    np.testing.assert_allclose(transformed.get_frame(times), expected)
+    for index, t in enumerate(times):
+        np.testing.assert_allclose(transformed.get_frame(float(t)), expected[index])
+
+
+def test_multiply_volume_broadcasts_constant_stereo():
+    clip = AudioClip(lambda t: np.array([0.4, 0.3]), duration=1, fps=8)
+    transformed = clip.with_volume_scaled(0.5, start_time=0.25, end_time=0.75)
+    times = np.array([0.125, 0.5, 0.875])
+    np.testing.assert_allclose(
+        transformed.get_frame(times), [[0.4, 0.3], [0.2, 0.15], [0.4, 0.3]]
+    )
+
+
+def test_multiply_volume_preserves_mono_column():
+    clip = AudioClip(lambda t: np.full(np.shape(t) + (1,), 0.4), duration=1, fps=8)
+    transformed = clip.with_volume_scaled(0.5, end_time=0.5)
+    times = np.array([0.25, 0.5, 0.75])
+    np.testing.assert_allclose(transformed.get_frame(times), [[0.2], [0.2], [0.4]])
+
+
+def test_multiply_volume_open_ended_clip():
+    clip = AudioClip(lambda t: 0.4 + np.zeros_like(t), fps=8)
+    transformed = clip.with_volume_scaled(0.5, start_time=0.5)
+    times = np.array([0.25, 0.5, 5.0])
+    np.testing.assert_allclose(transformed.get_frame(times), [0.4, 0.2, 0.2])
+
+
+@pytest.mark.parametrize("video", [False, True])
+@pytest.mark.parametrize(
+    "offset,start_time,end_time", [(5, None, 0.75), (-0.5, 0.25, None)]
+)
+def test_multiply_volume_range_uses_local_time(video, offset, start_time, end_time):
+    clip = AudioClip(lambda t: 0.4 + np.zeros_like(t), duration=1, fps=8)
+    if video:
+        clip = ColorClip((2, 2), color=(255, 0, 0), duration=1).with_audio(clip)
+    effect = afx.MultiplyVolume(0.5, start_time=start_time, end_time=end_time)
+    expected = clip.with_effects([effect]).with_start(offset)
+    transformed = clip.with_start(offset).with_effects([effect])
+    assert transformed.start == offset
+    assert transformed.end == offset + 1
+    if video:
+        expected, transformed = expected.audio, transformed.audio
+    times = np.array([0, 0.25, 0.5, 0.75, 0.875])
+    np.testing.assert_allclose(transformed.get_frame(times), expected.get_frame(times))
+
+
 def test_multiply_volume_videoclip():
     start_time, end_time = (0.1, 0.2)
 
