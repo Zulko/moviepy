@@ -11,6 +11,19 @@ solved (but you can still ask for this to change). If these answers
 don't work for you, please open a bug report on Github_, or on the dedicated Subreddit_.
 
 
+I get ``ModuleNotFoundError: No module named 'moviepy.editor'``
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Known reason: you are running code written for MoviePy v1 (as many tutorials and
+answers found online still are) with MoviePy v2, where the ``moviepy.editor``
+namespace no longer exists. Import what you need from ``moviepy`` directly instead::
+
+    from moviepy import VideoFileClip
+
+Other parts of the API changed in v2 as well, so your code may need more updates:
+see :ref:`updating_to_v2`.
+
+
 MoviePy generated a video that cannot be read by my favorite player.
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
