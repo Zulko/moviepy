@@ -115,7 +115,7 @@ class Resize(Effect):
                 def func(t):
                     return 1.0 * int(self.height(t)) / h
 
-                return clip.with_effects([Resize(func)])
+                return clip.with_effects([Resize(func, apply_to_mask=self.apply_to_mask)])
 
             else:
                 self.new_size = [w * self.height / h, self.height]
@@ -126,7 +126,7 @@ class Resize(Effect):
                 def func(t):
                     return 1.0 * self.width(t) / w
 
-                return clip.with_effects([Resize(func)])
+                return clip.with_effects([Resize(func, apply_to_mask=self.apply_to_mask)])
 
             else:
                 self.new_size = [self.width, h * self.width / w]

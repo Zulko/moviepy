@@ -807,6 +807,8 @@ def test_resize(apply_to_mask, size, duration, new_size, height, width):
         if apply_to_mask:
             assert len(mask_frame[0]) == expected_width
             assert len(mask_frame) == expected_height
+        else:
+            assert mask_frame.shape == (size[1], size[0])
 
 
 @pytest.mark.parametrize("unit", ["deg", "rad"])
