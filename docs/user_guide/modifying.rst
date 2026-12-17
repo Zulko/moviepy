@@ -63,8 +63,8 @@ So, you may write something like:
 In addition to the ``with_*`` methods, a handful of very common methods are also accessible under shorter names:
 
 - :py:meth:`~moviepy.video.VideoClip.VideoClip.resized`
-- :py:meth:`~moviepy.video.VideoClip.VideoClip.crop`
-- :py:meth:`~moviepy.video.VideoClip.VideoClip.rotate`
+- :py:meth:`~moviepy.video.VideoClip.VideoClip.cropped`
+- :py:meth:`~moviepy.video.VideoClip.VideoClip.rotated`
 
 For a list of all those methods, see :py:class:`~moviepy.Clip.Clip` and :py:class:`~moviepy.video.VideoClip.VideoClip`.
 
@@ -80,8 +80,6 @@ MoviePy come with many effects implemented in :py:mod:`moviepy.video.fx` for vis
 For practicality, these two modules are loaded in MoviePy as ``vfx`` and ``afx``, letting you import them as ``from moviepy import vfx, afx``.
 
 To use these effects, you simply need to instantiate them as object and apply them on your :py:class:`~moviepy.Clip.Clip` using method :py:meth:`~moviepy.Clip.Clip.with_effects`, with a list of :py:class:`~moviepy.Effect.Effect` objects you want to apply. 
-
-For convenience the effects are also dynamically added as method of :py:class:`~moviepy.video.VideoClip.VideoClip` and :py:class:`~moviepy.video.AudioClip.AudioClip`  classes at runtime, letting you call them as simple method of your clip.
 
 So, you may write something like:
 
@@ -100,7 +98,7 @@ In addition to the effects already provided by MoviePy, you can obviously :ref:`
 Modify a clip appearance and timing using filters
 ----------------------------------------------------------
 
-In addition to modifying a clip's properties and using effects, you can also modify the appearance or timing of a clip by using your own custom *filters* with :py:func:`~moviepy.Clip.Clip.time_transform`, :py:func:`~moviepy.Clip.Clip.image_transform`, and more generally with :py:func:`~moviepy.Clip.Clip.transform`.
+In addition to modifying a clip's properties and using effects, you can also modify the appearance or timing of a clip by using your own custom *filters* with :py:func:`~moviepy.Clip.Clip.time_transform`, :py:func:`~moviepy.video.VideoClip.VideoClip.image_transform`, and more generally with :py:func:`~moviepy.Clip.Clip.transform`.
 
 All these methods work by taking as first parameter a callback function that will receive either a clip frame, a timepoint, or both, and return a modified version of these.
 

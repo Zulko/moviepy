@@ -39,7 +39,7 @@ For more info, see :py:func:`~moviepy.video.compositing.CompositeVideoClip.conca
 Juxtaposing Multiple Clips
 """"""""""""""""""""""""""""""
 
-Putting multiple clips side by side is done with :py:func:`~moviepy.video.compositing.CompositeVideoClip.clip_array`:
+Putting multiple clips side by side is done with :py:func:`~moviepy.video.compositing.CompositeVideoClip.clips_array`:
 
 .. literalinclude:: /_static/code/user_guide/compositing/juxtaposing.py
     :language: python
@@ -49,13 +49,13 @@ You obtain a clip which looks like this:
 .. figure:: /_static/medias/user_guide/stacked.jpeg
    :align: center
 
-For more info, see :py:func:`~moviepy.video.compositing.CompositeVideoClip.clip_array`.
+For more info, see :py:func:`~moviepy.video.compositing.CompositeVideoClip.clips_array`.
 
 More Complex Video Compositing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The :py:class:`~moviepy.video.compositing.CompositeVideoClip.CompositeVideoClip` class is the base of all video compositing.
-For example, internally, both :py:func:`~moviepy.video.compositing.CompositeVideoClip.concatenate_videoclips` and :py:func:`~moviepy.video.compositing.CompositeVideoClip.clip_array` create a :py:class:`~moviepy.video.compositing.CompositeVideoClip.CompositeVideoClip`.
+For example, internally, both :py:func:`~moviepy.video.compositing.CompositeVideoClip.concatenate_videoclips` and :py:func:`~moviepy.video.compositing.CompositeVideoClip.clips_array` create a :py:class:`~moviepy.video.compositing.CompositeVideoClip.CompositeVideoClip`.
 
 It provides a very flexible way to compose clips by layering multiple clips on top of each other, in the order they have been passed to :py:class:`~moviepy.video.compositing.CompositeVideoClip.CompositeVideoClip`. Here's an example:
 
@@ -108,15 +108,15 @@ Adding Transition Effects
 
 The last part of composition is adding transition effects. For example, when a clip starts while another is still playing, it would be nice to make the new one fade-in instead of showing abruptly.
 
-To do so, we can use the transitions offered by MoviePy in :py:mod:`~moviepy.video.compositing.transitions`, like :py:func:`~moviepy.video.compositing.transitions.crossfadein`:
+To do so, we can use the effects offered by MoviePy in :py:mod:`~moviepy.video.fx`, like :py:class:`~moviepy.video.fx.CrossFadeIn.CrossFadeIn`:
 
 .. literalinclude:: /_static/code/user_guide/compositing/crossfadein.py
     :language: python
 
-MoviePy offers only a few transitions in :py:mod:`~moviepy.video.compositing.transitions`. But technically, transitions are mostly effects applied to the mask of a clip!
+MoviePy offers only a few transition effects, such as ``CrossFadeIn``, ``CrossFadeOut``, ``SlideIn`` and ``SlideOut``. But technically, transitions are mostly effects applied to the mask of a clip!
 That means you can actually use any of the already existing effects and use them as transitions by applying them on the mask of your clip (see :py:mod:`moviepy.video.fx`).
 
-For more info, see :py:mod:`~moviepy.video.compositing.transitions` and :py:mod:`~moviepy.video.fx`.
+For more info, see :py:mod:`~moviepy.video.fx`.
 
 Compositing Audio Clips
 -----------------------
