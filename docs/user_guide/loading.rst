@@ -44,7 +44,7 @@ Video clips are the building blocks of longer videos. Technically, they are clip
 
 There are two main types of video clips:
 
-* Animated clips (made with :py:class:`~moviepy.video.VideoClip.VideoFileClip`, :py:class:`~moviepy.video.VideoClip.VideoClip`, and :py:class:`~moviepy.video.io.ImageSequenceClip.ImageSequenceClip`), which will always have duration.
+* Animated clips (made with :py:class:`~moviepy.video.io.VideoFileClip.VideoFileClip`, :py:class:`~moviepy.video.VideoClip.VideoClip`, and :py:class:`~moviepy.video.io.ImageSequenceClip.ImageSequenceClip`), which will always have duration.
 * Unanimated clips (made with :py:class:`~moviepy.video.VideoClip.ImageClip`, :py:class:`~moviepy.video.VideoClip.TextClip`, and :py:class:`~moviepy.video.VideoClip.ColorClip`), which show the same picture for an a-priori infinite duration.
 
 There are also special video clips called masks, which belong to the categories above but output greyscale frames indicating which parts of another clip are visible or not.
@@ -111,14 +111,14 @@ For more, see :py:class:`~moviepy.video.io.ImageSequenceClip.ImageSequenceClip`.
 DataVideoClip
 """""""""""""""
 
-:py:class:`~moviepy.video.io.VideoClip.DataVideoClip` is a video clip that takes a list of datasets, a callback function, and makes each frame by iterating over the dataset and invoking the callback function with the current data as the first argument.
+:py:class:`~moviepy.video.VideoClip.DataVideoClip` is a video clip that takes a list of datasets, a callback function, and makes each frame by iterating over the dataset and invoking the callback function with the current data as the first argument.
 
 You will probably never use this. But if you do, think of it like a :py:class:`~moviepy.video.VideoClip.VideoClip`, where you make frames not based on time, but based on each entry of a data list.
 
 .. literalinclude:: /_static/code/user_guide/loading/DataVideoClip.py
     :language: python
 
-For more, see :py:class:`~moviepy.video.io.VideoClip.DataVideoClip`.
+For more, see :py:class:`~moviepy.video.VideoClip.DataVideoClip`.
 
 UpdatedVideoClip
 """"""""""""""""""
@@ -126,7 +126,7 @@ UpdatedVideoClip
 .. warning::
     This is really advanced usage; you will probably never need it. If you do, please go read the code.
 
-:py:class:`~moviepy.video.io.VideoClip.UpdatedVideoClip` is a video whose frame_function requires some objects to be updated before we can compute it.
+:py:class:`~moviepy.video.VideoClip.UpdatedVideoClip` is a video whose frame_function requires some objects to be updated before we can compute it.
 
 This is particularly practical in science where some algorithms need to make some steps before a new frame can be generated, or maybe when trying to make a video based on a live exterior context.
 
@@ -136,7 +136,7 @@ When you use this, you pass a world object to it. A world object is an object th
 #. It has an ``update()`` method, that will update the world state and is responsible for increasing ``clip_t`` when a new frame can be drawn.
 #. It has a ``to_frame()`` method, that will render a frame based on the world's current state.
 
-On :py:meth:`~moviepy.video.io.VideoClip.UpdatedVideoClip.get_frame` call, your :py:class:`~moviepy.video.io.VideoClip.UpdatedVideoClip` will try to update the world until ``world.clip_t`` is superior or equal to frame time, then it will call ``world.to_frame()``.
+On :py:meth:`~moviepy.video.VideoClip.UpdatedVideoClip.get_frame` call, your :py:class:`~moviepy.video.VideoClip.UpdatedVideoClip` will try to update the world until ``world.clip_t`` is superior or equal to frame time, then it will call ``world.to_frame()``.
 
 .. literalinclude:: /_static/code/user_guide/loading/UpdatedVideoClip.py
     :language: python

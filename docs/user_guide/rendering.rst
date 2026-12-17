@@ -16,22 +16,20 @@ Preview a Clip as a Video
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. warning::
-    You must have ``ffplay`` installed and accessible to MoviePy to be able to use :py:func:`~moviepy.video.io.preview.preview`.
-    If you're not sure, take a look :ref:`install#binaries`
+    You must have ``ffplay`` installed and accessible to MoviePy to be able to use :py:meth:`~moviepy.video.VideoClip.VideoClip.preview`.
+    See :ref:`install-binaries` for setup instructions.
 
-The first thing you can do is to preview your clip as a video by calling the method :py:func:`~moviepy.video.io.preview.preview` on your clip:
+The first thing you can do is to preview your clip as a video by calling :py:meth:`~moviepy.video.VideoClip.VideoClip.preview` on your clip:
 
 .. literalinclude:: /_static/code/user_guide/rendering/preview.py
     :language: python
 
-You will probably frequently want to preview only a small portion of your clip, though ``preview`` does not offer such capabilities, you can easily emulate such behavior by using :py:meth:`~moviepy.Clip.Clip.subclip`.
+To preview only part of a clip, select the time range with :py:meth:`~moviepy.Clip.Clip.subclipped` and call ``preview()`` on the resulting clip.
 
 .. note::
     It is quite frequent for a clip preview to be out of sync or to play slower than it should. This indicates that your computer is not powerful enough to render the clip in real-time.
     
-    Don't hesitate to play with the options of preview: for instance, lower the fps of the sound (11000 Hz is still fine) and the video. Also, downsizing your video with :py:meth:`~moviepy.video.VideoClip.VideoClip.resize` can help.
-
-For more information, see :py:func:`~moviepy.video.io.preview.preview`.
+    Try reducing the video frame rate or audio sample rate passed to ``preview()``. Reducing the video dimensions with :py:meth:`~moviepy.video.VideoClip.VideoClip.resized` can also help.
 
 .. note::
     A quite similar function is also available for :py:func:`~moviepy.audio.AudioClip.AudioClip`, see :py:func:`~moviepy.audio.io.ffplay_audiopreviewer.ffplay_audiopreview`.
@@ -41,14 +39,12 @@ Preview Just One Frame of a Clip
 
 In many situations, you don't really need to preview your entire clip; seeing just one frame is enough to see how it looks and to ensure everything is going as expected.
 
-To do so, you can use the method :py:func:`~moviepy.video.io.preview.show` on your clip, passing the frame time as an argument:
+To do so, call :py:meth:`~moviepy.video.VideoClip.VideoClip.show` on your clip, passing the frame time as an argument:
 
 .. literalinclude:: /_static/code/user_guide/rendering/show.py
     :language: python
 
-Contrary to video previewing, :py:func:`~moviepy.video.io.preview.show` does not require ``ffplay`` but uses the ``pillow`` ``Image.show`` function.
-
-For more information, see :py:func:`~moviepy.video.io.preview.show`.
+``show()`` uses Pillow's ``Image.show()`` to display the frame.
 
 Showing a Clip in Jupyter Notebook
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -101,7 +97,7 @@ Sometimes it is impossible for MoviePy to guess the ``duration`` attribute of th
     :language: python
 
 .. note::
-    A quite similar function is also available for :py:func:`~moviepy.audio.AudioClip.AudioClip`, see :py:func:`~moviepy.audio.io.AudioClip.write_audiofile`.
+    Export audio clips with :py:meth:`~moviepy.audio.AudioClip.AudioClip.write_audiofile`.
 
 Export a Single Frame of the Clip
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -132,4 +128,3 @@ Lastly, you might wish to export an entire clip as an image sequence (multiple i
     :language: python
 
 For more information, see :py:func:`~moviepy.video.VideoClip.VideoClip.write_images_sequence`.
-```

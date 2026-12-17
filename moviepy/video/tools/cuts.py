@@ -238,7 +238,7 @@ class FramesMatches(list):
             from moviepy import VideoFileClip
             from moviepy.video.tools.cuts import FramesMatches
 
-            clip = VideoFileClip("foo.mp4").resize(width=200)
+            clip = VideoFileClip("foo.mp4").resized(width=200)
             matches = FramesMatches.from_clip(
                 clip, distance_threshold=10, max_duration=3,  # will take time
             )
