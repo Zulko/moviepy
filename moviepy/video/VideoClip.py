@@ -140,7 +140,7 @@ class VideoClip(Clip):
     @requires_fps
     def n_frames(self):
         """Returns the number of frames of the video."""
-        return int(self.duration * self.fps)
+        return self._n_frames_at_fps(self.fps)
 
     def __copy__(self):
         """Mixed copy of the clip.
