@@ -23,6 +23,11 @@ def test_aspect_ratio():
         (1, 60, 60),
         (0.1, 100, 10),
         (2.4, 60, 144),
+        # duration * fps is 24.999999999999996 in floating point;
+        # the last frame must not be dropped.
+        (2.083333333333333, 12, 25),
+        # Genuinely fractional frame counts are still truncated.
+        (1.99, 60, 119),
     ),
 )
 def test_n_frames(duration, fps, expected_n_frames):
