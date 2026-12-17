@@ -101,7 +101,12 @@ class ImageSequenceClip(VideoClip):
         else:
             self.images_starts = [0] + list(np.cumsum(durations))
         self.durations = durations
-        self.duration = sum(durations)
+        if fps is not None:
+            # Avoid accumulating floating-point error by summing 1/fps
+            # once per image; a single division is more accurate.
+            self.duration = len(sequence) / fps
+        else:
+            self.duration = sum(durations)
         self.end = self.duration
         self.sequence = sequence
 

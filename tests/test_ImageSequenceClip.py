@@ -2,6 +2,7 @@
 
 import os
 
+import numpy as np
 import pytest
 
 from moviepy.video.io.ImageSequenceClip import ImageSequenceClip
@@ -40,3 +41,16 @@ def test_2():
 
 if __name__ == "__main__":
     pytest.main()
+
+
+def test_last_frame_not_dropped_by_floating_point():
+    # 25 frames at 12 fps: duration * fps is 24.999999999999996 in
+    # floating point, which used to truncate to 24 frames and drop
+    # the last image.
+    frames = [np.full((4, 4, 3), i, dtype=np.uint8) for i in range(25)]
+    with ImageSequenceClip(frames, fps=12) as clip:
+        assert clip.duration == 25 / 12
+        assert clip.n_frames == 25
+        yielded = list(clip.iter_frames(fps=12, logger=None))
+        assert len(yielded) == 25
+        assert yielded[-1][0, 0, 0] == 24

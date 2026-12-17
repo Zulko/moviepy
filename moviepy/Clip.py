@@ -556,10 +556,8 @@ class Clip:
         """
         logger = proglog.default_bar_logger(logger)
         for frame_index in logger.iter_bar(
-            frame_index=np.arange(0, int(self.duration * fps))
+            frame_index=np.arange(0, self._n_frames_at_fps(fps))
         ):
-            # int is used to ensure that floating point errors are rounded
-            # down to the nearest integer
             t = frame_index / fps
 
             frame = self.get_frame(t)
@@ -569,6 +567,21 @@ class Clip:
                 yield t, frame
             else:
                 yield frame
+
+    def _n_frames_at_fps(self, fps):
+        """Number of frames in the clip at the given fps.
+
+        ``duration * fps`` can land infinitesimally below an integer
+        (e.g. 25 frames at 12 fps gives 24.999999999999996), and plain
+        truncation would then drop the last frame. Values within a
+        small tolerance of an integer are treated as that integer;
+        genuinely fractional frame counts are still truncated.
+        """
+        n_frames = self.duration * fps
+        nearest = round(n_frames)
+        if abs(n_frames - nearest) < 1e-6:
+            return int(nearest)
+        return int(n_frames)
 
     @convert_parameter_to_seconds(["t"])
     def is_playing(self, t):
