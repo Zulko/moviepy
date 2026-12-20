@@ -897,5 +897,25 @@ def test_side_data():
     )
 
 
+def test_side_data_display_matrix_rotation():
+    """Newer FFmpeg spells the rotation side data as ``Display Matrix``."""
+    infos = """Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'media/fire2.mp4':
+  Metadata:
+    major_brand     : isom
+  Duration: 00:00:05.00, start: 0.000000, bitrate: 2854 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709), 1920x1080, 2799 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+    Side data:
+      Display Matrix: rotation of -180.00 degrees
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 127 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+"""
+    d = FFmpegInfosParser(infos, "foo.mp4").parse()
+    assert d["video_rotation"] == 180
+
+
 if __name__ == "__main__":
     pytest.main()

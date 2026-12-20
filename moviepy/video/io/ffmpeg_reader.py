@@ -496,15 +496,21 @@ class FFmpegInfosParser:
         field = infos[0].strip()
         value = infos[1].strip()
 
-        if field == "rotate":
+        # FFmpeg spells this side data differently across versions: ``rotate``
+        # in older releases, ``displaymatrix`` and ``Display Matrix`` in newer
+        # ones. Normalize the field name so both reach the same code path.
+        field_key = field.lower().replace(" ", "")
+
+        if field_key == "rotate":
             value = float(value)
 
-        elif field == "displaymatrix":
+        elif field_key == "displaymatrix":
             match = re.search(r"[-+]?\d+(\.\d+)?", value)
             if match:
                 # We must multiply by -1 because displaymatrix return info
                 # about how to rotate to show video, not about video rotation
                 value = float(match.group()) * -1
+            field = "displaymatrix"
 
         return (field, value)
 
