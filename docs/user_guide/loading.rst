@@ -241,6 +241,15 @@ You simply pass it the file you want to load:
 .. literalinclude:: /_static/code/user_guide/loading/AudioFileClip.py
     :language: python
 
+When exporting audio from an ``AudioFileClip`` or a ``CompositeAudioClip``,
+write to a new file. A different path can still point to the same input file
+through a hard link or symbolic link. MoviePy reads audio during export, so
+overwriting an input can destroy samples before they have been read.
+
+To replace an audio-only source, export to a new file in the same directory.
+Check the exported audio and close all clips reading the source before replacing
+it with ``os.replace()``.
+
 For more, see :py:class:`~moviepy.audio.io.AudioFileClip.AudioFileClip`.
 
 AudioArrayClip
