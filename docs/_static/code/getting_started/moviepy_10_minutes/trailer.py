@@ -42,9 +42,9 @@ rambo_clip.preview(fps=20)
 ##############################
 # CLIPS MODIFICATION CUTTING #
 ##############################
-# Well, looking at the rodent scene it is a bit long isn't?
-# Let's see how we modify the clip with one of the many clip manipulation method starting by with_*
-# in that case by removing of the clip the part between 00:06:00 to 00:10:00 of the clip, using with_section_cut_out
+# The rodents' scene is a bit long.
+# Use with_section_cut_out to remove the section from 00:00:04 to 00:00:10
+# relative to the start of the subclip.
 rodents_clip = rodents_clip.with_section_cut_out(start_time=4, end_time=10)
 
 # Note: You may have noticed that we have reassign rodents_clip, this is because all with_* methods return a modified *copy* of the
