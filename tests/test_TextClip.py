@@ -1,12 +1,27 @@
 """TextClip tests."""
 
 import os
+from io import BytesIO
 
 import numpy as np
 
 import pytest
 
 from moviepy import *
+
+
+@pytest.mark.parametrize("method", ["caption", "label"])
+def test_bytesio_font(util, method):
+    with open(util.FONT, "rb") as file:
+        font = BytesIO(file.read())
+
+    options = dict(method=method, text="Hello world", size=(160, 60), color="white")
+    expected = TextClip(font=util.FONT, **options)
+    actual = TextClip(font=font, **options)
+
+    np.testing.assert_array_equal(actual.get_frame(0), expected.get_frame(0))
+    np.testing.assert_array_equal(actual.mask.get_frame(0), expected.mask.get_frame(0))
+    assert font.tell() == 0
 
 
 def test_duration(util):
