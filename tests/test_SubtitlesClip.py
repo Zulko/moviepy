@@ -66,5 +66,22 @@ def test_file_to_subtitles_unicode():
     )
 
 
+def test_overlapping_subtitles_are_independent_of_seek_order():
+    """Seeking past an overlap and back should show the same first cue."""
+    cues = [((1, 3), "A"), ((2, 4), "B")]
+
+    def make_clip(text):
+        color = (255, 0, 0) if text == "A" else (0, 0, 255)
+        return ColorClip((1, 1), color=color)
+
+    direct = SubtitlesClip(cues, make_textclip=make_clip)
+    seek = SubtitlesClip(cues, make_textclip=make_clip)
+    expected = direct.get_frame(2.5).tolist()
+    assert expected == [[[255, 0, 0]]]
+    assert seek.get_frame(3.5).tolist() == [[[0, 0, 255]]]
+    assert seek.get_frame(2.5).tolist() == expected
+    assert seek.get_frame(3).tolist() == [[[0, 0, 255]]]
+
+
 if __name__ == "__main__":
     pytest.main()
