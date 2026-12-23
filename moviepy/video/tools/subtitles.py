@@ -87,28 +87,14 @@ class SubtitlesClip(VideoClip):
         self.end = self.duration
 
         def add_textclip_if_none(t):
-            """Will generate a textclip if it hasn't been generated asked
-            to generate it yet. If there is no subtitle to show at t, return
-            false.
-            """
-            sub = [
-                ((text_start, text_end), text)
-                for ((text_start, text_end), text) in self.textclips.keys()
-                if (text_start <= t < text_end)
-            ]
-            if not sub:
-                sub = [
-                    ((text_start, text_end), text)
-                    for ((text_start, text_end), text) in self.subtitles
-                    if (text_start <= t < text_end)
-                ]
-                if not sub:
-                    return False
-            sub = sub[0]
-            if sub not in self.textclips.keys():
-                self.textclips[sub] = self.make_textclip(sub[1])
-
-            return sub
+            """Select the first active cue in source order, regardless of cache order."""
+            for (start, end), text in self.subtitles:
+                if start <= t < end:
+                    sub = ((start, end), text)
+                    if sub not in self.textclips:
+                        self.textclips[sub] = self.make_textclip(text)
+                    return sub
+            return False
 
         def frame_function(t):
             sub = add_textclip_if_none(t)
