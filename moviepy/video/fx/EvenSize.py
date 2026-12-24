@@ -19,16 +19,16 @@ class EvenSize(Effect):
         if not w_even and not h_even:
 
             def image_filter(a):
-                return a[:-1, :-1, :]
+                return a[:-1, :-1]
 
         elif h_even:
 
             def image_filter(a):
-                return a[:, :-1, :]
+                return a[:, :-1]
 
         else:
 
             def image_filter(a):
-                return a[:-1, :, :]
+                return a[:-1, :]
 
         return clip.image_transform(image_filter, apply_to=["mask"])
