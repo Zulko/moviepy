@@ -1370,6 +1370,17 @@ def test_multiply_stereo_volume():
     assert np.array_equal(mono_channel_doubled, d_channel)
 
 
+def test_audio_delay_with_nonzero_start():
+    clip = AudioClip(lambda t: np.ones(2), duration=0.25, fps=8000).with_start(2)
+    delayed = clip.with_effects([afx.AudioDelay(offset=0.5, n_repeats=2, decay=0.5)])
+
+    np.testing.assert_array_equal(delayed.get_frame(0.625), [0, 0])
+    np.testing.assert_array_equal(delayed.get_frame(2.125), [1, 1])
+    np.testing.assert_array_equal(delayed.get_frame(2.625), [0.75, 0.75])
+    np.testing.assert_array_equal(delayed.get_frame(3.125), [0.5, 0.5])
+    assert delayed.duration == 3.25
+
+
 @pytest.mark.parametrize(
     ("duration", "offset", "n_repeats", "decay"),
     (

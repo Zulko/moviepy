@@ -38,7 +38,7 @@ class AudioDelay(Effect):
 
         from moviepy import *
         videoclip = AudioFileClip('myaudio.wav').with_effects([
-            afx.AudioDelay(offset=.2, n_repeats=10, decayment=.2)
+            afx.AudioDelay(offset=.2, n_repeats=10, decay=.2)
         ])
 
         # stereo A note
@@ -61,7 +61,7 @@ class AudioDelay(Effect):
             [
                 clip.copy(),
                 *[
-                    clip.with_start((rep + 1) * self.offset).with_effects(
+                    clip.with_start(clip.start + (rep + 1) * self.offset).with_effects(
                         [MultiplyVolume(decayments[rep + 1])]
                     )
                     for rep in range(self.n_repeats)
