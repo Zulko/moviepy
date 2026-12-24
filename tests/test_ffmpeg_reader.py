@@ -838,6 +838,23 @@ def test_frame_seek():
     assert not np.array_equal(frame, frame2)
 
 
+@pytest.mark.parametrize(
+    "start_field, expected",
+    [
+        ("start: -0.320000, ", -0.32),
+        ("start: 0.000000, ", 0.0),
+        ("start: 1.250000, ", 1.25),
+        ("", None),
+    ],
+)
+def test_parse_input_start_time(start_field, expected):
+    infos = f"""Input #0, mpeg, from 'clip.mpg':
+  Duration: 00:00:01.00, {start_field}bitrate: 409 kb/s
+  Stream #0:0[0x1e0]: Video: mpeg2video (Main), yuv420p, 32x32, 25 fps, 25 tbr, 90k tbn"""
+    result = FFmpegInfosParser(infos, "clip.mpg").parse()
+    assert result["start"] == expected
+
+
 def test_side_data():
     infos = """Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/ajani/Téléchargements/10CAE6A8-1A7A-488F-8DDD-691F0242A5BD_L0_001_1748075354.671342_o_IMG_1977.MOV':
   Metadata:
