@@ -683,7 +683,7 @@ class FFmpegInfosParser:
                     int(bitrate_match.group(1)) if bitrate_match else None
                 )
 
-                start_match = re.search(r"start: (\d+\.?\d+)", data)
+                start_match = re.search(r"start: (-?\d+\.?\d+)", data)
                 self.result["start"] = (
                     float(start_match.group(1)) if start_match else None
                 )
