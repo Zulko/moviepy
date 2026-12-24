@@ -17,6 +17,7 @@ This mean you need to specifically set `bg_color=None` if you want to generate a
 - Fix TextClip broken with Pillow > 11.2
 - `pixel_format` parameter was ignored when calling ffmpeg writer, as referenced in PR #2359
 - Fix incorrect handling of lines with a format different from "key: value" during FFmpeg infos parsing (see #2311, #1860, #2418, #2470)
+- Fix video rotation not being read with FFmpeg >= 7, which prints "Display Matrix" instead of "displaymatrix" (#2631)
 
 ### Added
 - Possibility to select audio track when reading a file (#2429)
