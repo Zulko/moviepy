@@ -809,6 +809,18 @@ class VideoClip(Clip):
         if clip_mask is not None and np.min(clip_mask) == 1:
             clip_mask = None
 
+        # An opaque, full-frame clip completely replaces the background.
+        # The uint8 conversion above already made an independent frame, so
+        # copying the background and pasting the whole image is unnecessary.
+        if (
+            background_mask is None
+            and clip_mask is None
+            and x_start == 0
+            and y_start == 0
+            and clip_frame.shape == background.shape
+        ):
+            return (np.ascontiguousarray(clip_frame, dtype=background.dtype), None)
+
         # Copy the background to avoid modifying the original
         bg_copy = background.copy()
 

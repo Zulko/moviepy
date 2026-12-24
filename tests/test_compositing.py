@@ -316,3 +316,71 @@ def test_concatenate_with_masks(util):
 
 if __name__ == "__main__":
     pytest.main()
+
+
+@pytest.mark.parametrize("with_opaque_mask", [False, True])
+def test_full_frame_opaque_compositing_preserves_independent_frames(with_opaque_mask):
+    source = np.arange(36, dtype=np.uint8).reshape(3, 4, 3)
+    clip = ImageClip(source, duration=1)
+    if with_opaque_mask:
+        clip = clip.with_mask(ColorClip((4, 3), 1, is_mask=True, duration=1))
+    composite = CompositeVideoClip([clip.with_start(1)], bg_color=(8, 9, 10))
+
+    # An active frame must match the source, but mutating it must not change
+    # the underlying ImageClip or the next frame returned by the composite.
+    frame = composite.get_frame(1.25)
+    np.testing.assert_array_equal(frame, source)
+    assert frame.dtype == np.uint8
+    assert frame.flags.c_contiguous
+    assert not np.shares_memory(frame, source)
+    frame[:] = 0
+    np.testing.assert_array_equal(composite.get_frame(1.5), source)
+
+    # Idle frames must remain independent of the reusable generated background.
+    expected = np.broadcast_to([8, 9, 10], source.shape)
+    empty_frame = composite.get_frame(0)
+    np.testing.assert_array_equal(empty_frame, expected)
+    empty_frame[:] = 99
+    np.testing.assert_array_equal(composite.get_frame(0.25), expected)
+
+
+def test_fast_opaque_compositing_with_subsequent_partial_overlay():
+    source = np.full((3, 4, 3), [10, 20, 30], dtype=np.uint8)
+    base = ImageClip(source, duration=1)
+    overlay = (
+        ColorClip((2, 2), (110, 120, 130), duration=1)
+        .with_position((1, 1))
+        .with_opacity(0.5)
+    )
+    composite = CompositeVideoClip([base, overlay])
+    expected = source.copy()
+    expected[1:, 1:3] = [60, 70, 80]
+    np.testing.assert_array_equal(composite.get_frame(0), expected)
+    np.testing.assert_array_equal(base.get_frame(0), source)
+
+
+def test_full_frame_compose_on_preserves_background_dtype_and_layout():
+    source = np.asfortranarray(np.arange(36, dtype=np.float32).reshape(3, 4, 3))
+    clip = ImageClip(source, duration=1)
+    background = np.ones(source.shape, dtype=np.float64)
+    result, mask = clip.compose_on(background, 0)
+    np.testing.assert_array_equal(result, source)
+    assert result.dtype == background.dtype
+    assert result.flags.c_contiguous
+    assert mask is None
+    assert not np.shares_memory(result, source)
+    assert not np.shares_memory(result, background)
+
+
+def test_custom_compositing_cannot_modify_generated_background():
+    class MutatingClip(ColorClip):
+        def compose_on(self, background, t, background_mask=None):
+            background[:] = 5
+            return background, background_mask
+
+    clip = MutatingClip((3, 2), (1, 2, 3), duration=1).with_start(1)
+    composite = CompositeVideoClip([clip], bg_color=(8, 9, 10))
+    np.testing.assert_array_equal(composite.get_frame(1), np.full((2, 3, 3), 5))
+    np.testing.assert_array_equal(
+        composite.get_frame(0), np.broadcast_to([8, 9, 10], (2, 3, 3))
+    )
