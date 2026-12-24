@@ -175,7 +175,18 @@ class CompositeVideoClip(VideoClip):
 
         # Clip merging in pure numpy
         bg_t = t - self.bg.start
-        bg_frame = self.bg.get_frame(bg_t).astype("uint8")
+        playing_clips = self.playing_clips(t)
+        # VideoClip.compose_on returns a separate frame, so the generated
+        # background can be read without a defensive copy in that case.
+        # Keep the copy for idle frames, user-provided backgrounds, and
+        # custom compositing implementations.
+        can_reuse_bg = (
+            self.created_bg
+            and playing_clips
+            and getattr(playing_clips[0].compose_on, "__func__", None)
+            is VideoClip.compose_on
+        )
+        bg_frame = self.bg.get_frame(bg_t).astype("uint8", copy=not can_reuse_bg)
         clip_height, clip_width = bg_frame.shape[:2]
 
         if self.bg.mask:
@@ -199,7 +210,7 @@ class CompositeVideoClip(VideoClip):
         # For each clip apply on top of current img
         current_frame = bg_frame
         current_mask = bg_mask if self.bg.mask else None
-        for clip in self.playing_clips(t):
+        for clip in playing_clips:
             current_frame, current_mask = clip.compose_on(
                 current_frame, t, current_mask
             )
