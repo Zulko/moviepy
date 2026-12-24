@@ -496,10 +496,15 @@ class FFmpegInfosParser:
         field = infos[0].strip()
         value = infos[1].strip()
 
-        if field == "rotate":
+        # FFmpeg >= 7 prints "Display Matrix" instead of "displaymatrix"
+        normalized_field = field.lower().replace(" ", "")
+
+        if normalized_field == "rotate":
+            field = "rotate"
             value = float(value)
 
-        elif field == "displaymatrix":
+        elif normalized_field == "displaymatrix":
+            field = "displaymatrix"
             match = re.search(r"[-+]?\d+(\.\d+)?", value)
             if match:
                 # We must multiply by -1 because displaymatrix return info
