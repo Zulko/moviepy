@@ -301,7 +301,8 @@ def concatenate_videoclips(
     """Concatenates several video clips.
 
     Returns a video clip made by clip by concatenating several video clips.
-    (Concatenated means that they will be played one after another).
+    The result starts at the first clip's start time. Subsequent clips
+    are scheduled relative to the beginning of the result.
 
     There are two methods:
 
@@ -395,7 +396,7 @@ def concatenate_videoclips(
     result.timings = timings
 
     result.start_times = timings[:-1]
-    result.start, result.duration, result.end = 0, timings[-1], timings[-1]
+    result.duration = result.end = timings[-1]
 
     audio_t = [
         (clip.audio, t) for clip, t in zip(clips, timings) if clip.audio is not None
@@ -407,4 +408,4 @@ def concatenate_videoclips(
 
     fpss = [clip.fps for clip in clips if getattr(clip, "fps", None) is not None]
     result.fps = max(fpss) if fpss else None
-    return result
+    return result.with_start(clips[0].start)
