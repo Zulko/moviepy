@@ -314,5 +314,23 @@ def test_concatenate_with_masks(util):
     )
 
 
+@pytest.mark.parametrize("method", ["chain", "compose"])
+def test_concatenate_preserves_first_start(method):
+    first = (
+        ColorClip((2, 2), color=(255, 0, 0), duration=1)
+        .with_mask()
+        .with_audio(AudioClip(lambda t: [0.5], duration=1, fps=10))
+        .with_start(3)
+    )
+    second = ColorClip((2, 2), color=(0, 255, 0), duration=2).with_start(8)
+    result = concatenate_videoclips([first, second], method=method)
+
+    for track in (result, result.audio, result.mask):
+        assert (track.start, track.duration, track.end) == (3, 3, 6)
+    np.testing.assert_array_equal(result.start_times, [0, 1])
+    np.testing.assert_array_equal(result.get_frame(0), first.get_frame(0))
+    np.testing.assert_array_equal(result.get_frame(1), second.get_frame(0))
+
+
 if __name__ == "__main__":
     pytest.main()
