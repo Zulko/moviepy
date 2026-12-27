@@ -143,7 +143,7 @@ class AudioClip(Clip):
                 return stacker(
                     tuple(
                         self.iter_chunks(
-                            fps=fps, quantize=quantize, nbytes=2, chunksize=buffersize
+                            fps=fps, quantize=quantize, nbytes=nbytes, chunksize=buffersize
                         )
                     )
                 )
