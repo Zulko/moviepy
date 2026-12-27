@@ -103,6 +103,7 @@ class FFMPEG_VideoWriter:
             logfile = sp.PIPE
         self.logfile = logfile
         self.filename = filename
+        self.size = tuple(size)
         self.codec = codec
         self.audio_codec = audio_codec
         self.ext = self.filename.split(".")[-1]
@@ -180,6 +181,14 @@ class FFMPEG_VideoWriter:
 
     def write_frame(self, img_array):
         """Writes one frame in the file."""
+        # Raw video has no frame boundaries. A size change misaligns the stream.
+        frame_size = img_array.shape[:2][::-1]
+        if frame_size != self.size:
+            raise ValueError(
+                f"Expected frame size {self.size}, got {frame_size}. "
+                "Resize the frames or concatenate clips with method='compose'."
+            )
+
         try:
             # ffmpeg expects the data to be in C order, so we ensure that
             # the input array is contiguous in memory.
