@@ -302,7 +302,7 @@ def test_concatenate_with_masks(util):
         ColorClip(size=(10, 10), color=(255, 0, 0)).with_duration(1).with_fps(1)
     )
     video_with_mask = (
-        ColorClip(size=(5, 5), color=(0, 255, 0))
+        ColorClip(size=(10, 10), color=(0, 255, 0))
         .with_duration(1)
         .with_fps(1)
         .with_mask()
@@ -312,6 +312,21 @@ def test_concatenate_with_masks(util):
     concatenate_videoclips([video_without_mask, video_with_mask]).write_videofile(
         output
     )
+
+
+@pytest.mark.parametrize("size", [(2, 2), (2, 8)])
+@pytest.mark.parametrize("with_mask", [False, True])
+def test_chain_rejects_mismatched_frame_sizes_on_write(tmp_path, size, with_mask):
+    first = ColorClip((4, 4), color=(255, 0, 0), duration=1)
+    second = ColorClip(size, color=(0, 255, 0), duration=1)
+    if with_mask:
+        second = second.with_mask()
+    clip = concatenate_videoclips([first, second])
+
+    # Chaining still allows access to the original frames.
+    assert clip.get_frame(1).shape[:2] == size[::-1]
+    with pytest.raises(ValueError, match="method='compose'"):
+        clip.write_videofile(str(tmp_path / "chain.mp4"), fps=1, logger=None)
 
 
 if __name__ == "__main__":
