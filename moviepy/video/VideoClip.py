@@ -1439,6 +1439,13 @@ class ImageClip(VideoClip):
         if not isinstance(img, np.ndarray):
             # img is a string or path-like object, so read it in from disk
             img = imread_v2(img)  # We use v2 imread cause v3 fail with gif
+            # Grayscale files store opacity in the full range of their bit depth.
+            if (
+                is_mask
+                and img.ndim == 2
+                and np.issubdtype(img.dtype, np.unsignedinteger)
+            ):
+                img = img / np.iinfo(img.dtype).max
 
         if len(img.shape) == 3:  # img is (now) a RGB(a) numpy array
             if img.shape[2] == 4:
@@ -1450,8 +1457,6 @@ class ImageClip(VideoClip):
             elif is_mask:
                 img = 1.0 * img[:, :, 0] / 255
 
-        # if the image was just a 2D mask, it should arrive here
-        # unchanged
         self.frame_function = lambda t: img
         self.size = img.shape[:2][::-1]
         self.img = img

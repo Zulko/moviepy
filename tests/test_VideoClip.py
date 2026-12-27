@@ -472,5 +472,22 @@ def test_matmul(util):
     assert result == target
 
 
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint16])
+def test_grayscale_file_mask(tmp_path, dtype):
+    maximum = np.iinfo(dtype).max
+    pixels = np.array([[0, maximum // 2, maximum]], dtype=dtype)
+    path = tmp_path / "mask.png"
+    Image.fromarray(pixels).save(path)
+
+    mask = ImageClip(path, is_mask=True)
+    np.testing.assert_allclose(mask.get_frame(0), pixels / maximum)
+    np.testing.assert_array_equal(ImageClip(path).get_frame(0), pixels)
+
+
+def test_normalized_array_mask():
+    mask = np.array([[0.0, 0.5, 1.0]])
+    np.testing.assert_array_equal(ImageClip(mask, is_mask=True).get_frame(0), mask)
+
+
 if __name__ == "__main__":
     pytest.main()
