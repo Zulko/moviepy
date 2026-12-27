@@ -30,6 +30,17 @@ def test_audioclip(util, mono_wave):
     # assert clip.reader.bitrate == 16
 
 
+@pytest.mark.parametrize("nbytes", [1, 2, 4])
+def test_chunked_soundarray_matches_single_buffer(nbytes):
+    samples = np.array([[0.25, -0.5], [-0.75, 0.5]] * 4)
+    clip = AudioArrayClip(samples, fps=8)
+    expected = clip.to_soundarray(quantize=True, nbytes=nbytes)
+    chunked = clip.to_soundarray(quantize=True, nbytes=nbytes, buffersize=3)
+
+    assert chunked.dtype == expected.dtype
+    np.testing.assert_array_equal(chunked, expected)
+
+
 def test_audioclip_io(util):
     filename = os.path.join(util.TMP_DIR, "random.wav")
 
