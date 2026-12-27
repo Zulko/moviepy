@@ -801,11 +801,22 @@ class FFmpegInfosParser:
         by MoviePy.
         """
         try:
-            first_input = 0
-            for line in self.infos.splitlines():
+            infos_lines = self.infos.splitlines()
+            first_input = len(infos_lines)
+            for index, line in enumerate(infos_lines):
                 if line.startswith("Input"):
+                    first_input = index
                     break
-                first_input += 1
+                # FFmpeg can print a warning (e.g. the vp9 WebM alpha side data
+                # message) on the same line as the "Input #" header, with no
+                # newline in between. Keep only the header and what follows it.
+                header_pos = line.find("Input #")
+                if header_pos != -1:
+                    self.infos = "\n".join(
+                        [line[header_pos:]] + infos_lines[index + 1 :]
+                    )
+                    first_input = 0
+                    break
 
             root_block = self.InfoBlock(self.infos.splitlines()[first_input], 0)
             self._extract_block(first_input, 0, root_block)

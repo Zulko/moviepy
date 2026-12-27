@@ -814,6 +814,22 @@ def test_failure_to_release_file(util):
             print("Yes, on Windows this fails.")
 
 
+def test_ffmpeg_parse_infos_skips_leading_warning():
+    """FFmpeg may print a warning on the same line as the 'Input #' header
+    (no newline in between). The parser must still find the header."""
+    infos = """[vp9 @ 0x55d0c0a1e000] Ignoring unsupported WebM alpha channel side data Input #0, matroska,webm, from 'transparent.webm':
+  Duration: 00:00:01.00, start: 0.000000, bitrate: 100 kb/s
+  Stream #0:0: Video: vp9 (Profile 0), yuv420p(tv, progressive), 320x240, 30 fps, 30 tbr, 1k tbn (default)
+At least one output file must be specified
+"""
+
+    d = FFmpegInfosParser(infos, "transparent.webm").parse()
+
+    assert d["video_found"] is True
+    assert d["video_size"] == [320, 240]
+    assert d["video_fps"] == 30
+
+
 def test_read_transparent_video():
     reader = FFMPEG_VideoReader("media/transparent.webm", pixel_format="rgba")
 
