@@ -3,6 +3,7 @@ of image files.
 """
 
 import os
+from bisect import bisect_right
 
 import numpy as np
 from imageio.v2 import imread
@@ -104,6 +105,12 @@ class ImageSequenceClip(VideoClip):
         self.duration = sum(durations)
         self.end = self.duration
         self.sequence = sequence
+        # Normal frame starts are ordered, even when zero-duration frames
+        # share a start. Retain the original lookup for non-monotonic starts.
+        self._image_starts_sorted = len(self.images_starts) >= len(sequence) and all(
+            first <= second
+            for first, second in zip(self.images_starts, self.images_starts[1:])
+        )
 
         if fps is None:
             self.fps = len(sequence) / self.duration
@@ -136,7 +143,17 @@ class ImageSequenceClip(VideoClip):
         self.size = self.frame_function(0).shape[:2][::-1]
 
     def _find_image_index(self, t):
-        return max([i for i in range(len(self.sequence)) if self.images_starts[i] <= t])
+        if not self._image_starts_sorted:
+            return max(
+                i for i in range(len(self.sequence)) if self.images_starts[i] <= t
+            )
+
+        # With explicit durations, images_starts includes the final duration
+        # as a sentinel. Do not select that entry as an image.
+        index = bisect_right(self.images_starts, t, hi=len(self.sequence)) - 1
+        if index < 0 or not self.images_starts[index] <= t:
+            raise ValueError("max() arg is an empty sequence")
+        return index
 
     def frame_function(self, t):
         """Retrieves the frame corresponding to the given time `t`.
