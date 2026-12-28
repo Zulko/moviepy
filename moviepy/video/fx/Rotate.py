@@ -157,6 +157,11 @@ class Rotate(Effect):
                 borderValue=bg_color,
             )
 
+        # Cubic interpolation can overshoot the [0, 1] opacity range of masks.
+        # Clamp after translation too so compositing cannot wrap RGB values.
+        if frame.ndim == 2:
+            np.clip(rotated, 0, 1, out=rotated)
+
         return rotated
 
     def apply(self, clip: Clip) -> Clip:
