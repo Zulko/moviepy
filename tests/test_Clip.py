@@ -27,6 +27,15 @@ def test_clip_equality():
     assert different_clip != different_duration_clip
 
 
+def test_is_playing_excludes_end_in_time_arrays():
+    clip = Clip().with_start(1).with_duration(2)
+    times = np.array([0.5, 1, 2.5, 3, 3.5])
+
+    np.testing.assert_array_equal(
+        clip.is_playing(times), [clip.is_playing(float(t)) for t in times]
+    )
+
+
 def test_clip_with_is_mask():
     clip = BitmapClip([["RR", "GG"]], fps=1)
     assert not clip.is_mask
