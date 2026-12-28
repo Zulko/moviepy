@@ -654,7 +654,11 @@ def test_mirror_y():
 
 
 def test_painting():
-    pass
+    frame = np.zeros((5, 5, 3), dtype=np.uint8)
+    frame[2, 2] = 255
+    clip = ImageClip(frame)
+    painted = clip.with_effects([vfx.Painting(saturation=1, black=0.5 / 255)])
+    np.testing.assert_array_equal(painted.get_frame(0), frame // 2)
 
 
 @pytest.mark.parametrize("apply_to_mask", (True, False))
