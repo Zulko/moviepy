@@ -591,7 +591,7 @@ class Clip:
             # If we arrive here, a part of t falls in the clip
             result = 1 * (t >= self.start)
             if self.end is not None:
-                result *= t <= self.end
+                result *= t < self.end
             return result
 
         else:
