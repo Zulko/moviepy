@@ -118,6 +118,20 @@ That means you can actually use any of the already existing effects and use them
 
 For more info, see :py:mod:`~moviepy.video.compositing.transitions` and :py:mod:`~moviepy.video.fx`.
 
+Revealing text without covering the background
+""""""""""""""""""""""""""""""""""""""""""""""
+
+A transparent ``TextClip`` already has a mask that follows the letters.
+Replacing it with a rectangular mask also reveals the pixels between the letters.
+To wipe the text on from the left, slide a white mask across a black canvas
+and combine it with the original mask using ``MasksAnd``:
+
+.. literalinclude:: /_static/code/user_guide/compositing/reveal_text.py
+    :language: python
+
+The mask composition applies the position set by ``SlideIn``. At each pixel,
+``MasksAnd`` keeps the lower opacity, so the gaps between letters stay transparent.
+
 Compositing Audio Clips
 -----------------------
 
