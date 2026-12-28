@@ -963,6 +963,29 @@ def test_rotate_mask():
     assert clip.get_frame(0)[1][1] != 0
 
 
+@pytest.mark.parametrize("resample", ["bicubic", "bilinear", "nearest"])
+@pytest.mark.parametrize("translate", [None, (0.5, 0.25)])
+def test_rotate_mask_opacity_bounds(resample, translate):
+    """Mask resampling must not produce invalid opacity or wrapped RGB pixels."""
+    background = ColorClip((200, 200), color=(250, 250, 250), duration=1)
+    foreground = ColorClip((60, 60), color=(240, 240, 240), duration=1).with_mask()
+    rotated = foreground.with_effects(
+        [vfx.Rotate(30, resample=resample, translate=translate)]
+    )
+
+    mask = rotated.mask.get_frame(0)
+    assert mask.min() >= 0
+    assert mask.max() <= 1
+    assert mask[mask.shape[0] // 2, mask.shape[1] // 2] == 1
+    assert mask[0, 0] == 0
+
+    with CompositeVideoClip([background, rotated.with_position("center")]) as composite:
+        # Even with dark interpolation borders, opacity values must not
+        # extrapolate the RGB blend and wrap around uint8 into black pixels.
+        frame = composite.get_frame(0)
+        assert frame.min() >= 100
+
+
 @pytest.mark.parametrize(
     ("unsupported_kwargs",),
     (
