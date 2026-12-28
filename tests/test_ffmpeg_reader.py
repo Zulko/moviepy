@@ -57,6 +57,27 @@ def test_ffmpeg_parse_infos_video_nframes():
     assert d["video_n_frames"] == 5
 
 
+@pytest.mark.parametrize(
+    ("timestamp", "seconds"),
+    [
+        ("99:59:59.50", 359999.5),
+        ("99:59:59,50", 359999.5),
+        ("100:00:00.00", 360000),
+        ("123:01:02.50", 442862.5),
+    ],
+)
+def test_ffmpeg_parse_infos_long_duration(timestamp, seconds):
+    """Keep all hour digits in the duration reported by FFmpeg (issue #838)."""
+    infos = f"""Input #0, matroska,webm, from 'long.mkv':
+  Duration: {timestamp}, start: 0.000000, bitrate: N/A
+  Stream #0:0: Video: ffv1, yuv420p, 16x16, 2 fps, 2 tbr, 1k tbn
+"""
+    result = FFmpegInfosParser(infos, "long.mkv").parse()
+    assert result["duration"] == seconds
+    assert result["video_duration"] == seconds
+    assert result["video_n_frames"] == seconds * 2
+
+
 def test_ffmpeg_parse_infos_no_default_stream(util):
     """WMV files don't have "default" streams marked in ffmpeg output.
     Make sure that ffmpeg_parse_infos can handle this case.

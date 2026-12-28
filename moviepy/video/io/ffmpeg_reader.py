@@ -509,15 +509,12 @@ class FFmpegInfosParser:
         return (field, value)
 
     def _parse_duration(self, line):
-        """Parse the duration from the block data."""
+        """Parse an FFmpeg duration, including hours with more than two digits."""
         try:
-            match_duration = re.search(
-                r"([0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9])",
-                line,
-            )
+            match_duration = re.search(r"\b\d{2,}:\d{2}:\d{2}[.,]\d{2}", line)
             if match_duration is None:
                 raise VideoCorruptedError(f"Could not parse duration from {line!r}")
-            return convert_to_seconds(match_duration.group(1))
+            return convert_to_seconds(match_duration.group())
         except VideoCorruptedError:
             raise
         except Exception:
