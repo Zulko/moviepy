@@ -1454,6 +1454,26 @@ def test_audio_delay(stereo_wave, duration, offset, n_repeats, decay):
         )
 
 
+@pytest.mark.parametrize(
+    ("effect", "expected"),
+    [
+        (afx.AudioFadeIn(1), [0.0, 0.25, 0.75]),
+        (afx.AudioFadeOut(1), [1.0, 0.75, 0.25]),
+    ],
+)
+def test_audio_fade_mono_column(effect, expected):
+    def mono_column(t):
+        return np.ones((*np.shape(t), 1))
+
+    clip = AudioClip(mono_column, duration=1, fps=44100).with_effects([effect])
+    times = np.array([0.0, 0.25, 0.75])
+
+    frames = clip.get_frame(times)
+    assert frames.shape == (3, 1)
+    np.testing.assert_allclose(frames[:, 0], expected)
+    np.testing.assert_allclose(frames, [clip.get_frame(t) for t in times])
+
+
 @pytest.mark.parametrize("sound_type", ("stereo", "mono"))
 @pytest.mark.parametrize("fps", (44100, 22050))
 @pytest.mark.parametrize(
