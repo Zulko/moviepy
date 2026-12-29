@@ -27,7 +27,8 @@ class MaskColor(Effect):
 
     def apply(self, clip: Clip) -> Clip:
         """Apply the effect to the clip."""
-        color = np.array(self.color)
+        # A color sampled from a uint8 frame would wrap when squaring differences.
+        color = np.asarray(self.color, dtype=float)
 
         def hill(x):
             if self.threshold:
