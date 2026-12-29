@@ -11,10 +11,18 @@ on:
       - master
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # Uses Python Framework build because on macOS, Matplotlib requires it
   macos:
     runs-on: macos-13
+    timeout-minutes: 30
     # Do not ignore bash profile files. From:
     # https://github.com/marketplace/actions/setup-miniconda
     defaults:
@@ -56,6 +64,7 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         python-version: ["3.9", "3.10", "3.11"]
@@ -66,6 +75,7 @@ jobs:
         uses: actions/setup-python@v5.1.0
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
 
       - name: Install Python dependencies
         run: |
@@ -83,6 +93,7 @@ jobs:
 
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         python-version: ["3.9", "3.10", "3.11"]
@@ -94,6 +105,7 @@ jobs:
         uses: actions/setup-python@v5.1.0
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
 
       - name: Python Version Info
         run: |
