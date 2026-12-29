@@ -43,7 +43,8 @@ class Painting(Effect):
         edges = np.array(edges_image)
 
         # Create the darkening effect
-        darkening = black * (255 * np.dstack(3 * [edges]))
+        # Scale in floating point before multiplying the uint8 edge values.
+        darkening = (black * 255.0) * edges[:, :, np.newaxis]
 
         # Apply the painting effect
         painting = saturation * np.array(image) - darkening
