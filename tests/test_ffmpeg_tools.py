@@ -2,11 +2,14 @@
 
 import os
 import shutil
+import subprocess
 
 import pytest
 
+from moviepy.config import FFMPEG_BINARY
 from moviepy.video.io.ffmpeg_tools import (
     ffmpeg_extract_subclip,
+    ffmpeg_merge_video_audio,
     ffmpeg_resize,
     ffmpeg_stabilize_video,
     ffmpeg_version,
@@ -116,6 +119,79 @@ def test_ffmpeg_stabilize_video(util):
             shutil.rmtree(stabilize_video_tempdir)
         except PermissionError:
             pass
+
+
+@pytest.mark.parametrize(
+    "videofile_has_audio,audiofile_has_video",
+    [(False, False), (True, False), (False, True), (True, True)],
+)
+def test_ffmpeg_merge_video_audio(tmp_path, videofile_has_audio, audiofile_has_video):
+    videofile = str(tmp_path / "videofile.mkv")
+    audiofile = str(tmp_path / "audiofile.mkv")
+    output = str(tmp_path / "output.mkv")
+
+    video_command = [
+        FFMPEG_BINARY,
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=black:s=16x16:r=1:d=0.2",
+    ]
+    if videofile_has_audio:
+        video_command += [
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=880:sample_rate=8000:d=0.2",
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_s16le",
+        ]
+    video_command += ["-c:v", "mpeg4", videofile]
+
+    audio_command = [
+        FFMPEG_BINARY,
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "sine=frequency=440:sample_rate=8000:d=0.2",
+    ]
+    if audiofile_has_video:
+        audio_command += [
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=white:s=64x64:r=1:d=0.2",
+            "-map",
+            "0:a",
+            "-map",
+            "1:v",
+            "-c:v",
+            "mpeg4",
+        ]
+    audio_command += ["-ac", "1", "-c:a", "pcm_s16le", audiofile]
+
+    for command in (video_command, audio_command):
+        subprocess.run(command, check=True, capture_output=True, text=True)
+
+    ffmpeg_merge_video_audio(videofile, audiofile, output, logger=None)
+
+    probe = subprocess.run(
+        [FFMPEG_BINARY, "-i", output],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert "16x16" in probe.stderr
+    assert "pcm_s16le" in probe.stderr
+    assert "mono" in probe.stderr
 
 
 if __name__ == "__main__":
