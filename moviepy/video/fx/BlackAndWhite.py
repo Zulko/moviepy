@@ -33,6 +33,7 @@ class BlackAndWhite(Effect):
 
         def filter(im):
             im = R * im[:, :, 0] + G * im[:, :, 1] + B * im[:, :, 2]
-            return np.dstack(3 * [im]).astype("uint8")
+            gray = np.clip(im, 0, 255).astype("uint8")
+            return np.dstack(3 * [gray])
 
         return clip.image_transform(filter)
