@@ -578,8 +578,14 @@ def test_mask_and(image_from, duration, color, mask_color, expected_color):
     assert np.array_equal(masked_clip.get_frame(0)[0][0], np.array(expected_color))
 
 
-def test_mask_color():
-    pass
+@pytest.mark.parametrize("threshold, expected", [(0, 1), (16, 0.5)])
+def test_mask_color(threshold, expected):
+    """A color sampled from a uint8 frame must give the true RGB distance."""
+    frame = np.array([[[0, 255, 0], [0, 239, 0]]], dtype="uint8")
+    color = tuple(frame[0, 0])
+    clip = ImageClip(frame).with_effects([vfx.MaskColor(color, threshold=threshold)])
+
+    np.testing.assert_allclose(clip.mask.get_frame(0), [[0, expected]])
 
 
 @pytest.mark.parametrize("image_from", ("np.ndarray", "ImageClip"))
