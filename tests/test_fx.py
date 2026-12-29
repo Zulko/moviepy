@@ -19,6 +19,12 @@ def test_accel_decel():
     pass
 
 
+def test_blackwhite_clips_unnormalized_channels():
+    clip = ImageClip(np.array([[[128, 128, 0], [20, 30, 40]]], dtype=np.uint8))
+    result = clip.with_effects([vfx.BlackAndWhite(preserve_luminosity=False)])
+    np.testing.assert_array_equal(result.get_frame(0), [[[255] * 3, [90] * 3]])
+
+
 def test_blackwhite():
     # Create black/white spectrum ``bw_color_dict`` to compare against it.
     # Colors after ``blackwhite`` FX must be inside this dictionary
