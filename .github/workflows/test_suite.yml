@@ -33,8 +33,6 @@ jobs:
         python-version: ["3.9", "3.10", "3.11"]
     steps:
     - uses: actions/checkout@v4.1.6
-      with:
-        fetch-depth: 1
     - uses: conda-incubator/setup-miniconda@v3
       with:
         auto-update-conda: true
@@ -73,8 +71,6 @@ jobs:
       fail-fast: false
     steps:
       - uses: actions/checkout@v4.1.6
-        with:
-          fetch-depth: 1
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5.1.0
         with:
@@ -104,8 +100,6 @@ jobs:
       fail-fast: false
     steps:
       - uses: actions/checkout@v4.1.6
-        with:
-          fetch-depth: 1
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5.1.0
