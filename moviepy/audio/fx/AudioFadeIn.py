@@ -33,28 +33,19 @@ class AudioFadeIn(Effect):
     def __post_init__(self):
         self.duration = convert_to_seconds(self.duration)
 
-    def _mono_factor_getter(self):
-        return lambda t, duration: np.minimum(t / duration, 1)
-
-    def _stereo_factor_getter(self, nchannels):
-        def getter(t, duration):
-            factor = np.minimum(t / duration, 1)
-            return np.array([factor for _ in range(nchannels)]).T
-
-        return getter
-
     @audio_video_effect
     def apply(self, clip: Clip) -> Clip:
         """Apply the effect to the clip."""
         if clip.duration is None:
             raise ValueError("Attribute 'duration' not set")
 
-        get_factor = (
-            self._mono_factor_getter()
-            if clip.nchannels == 1
-            else self._stereo_factor_getter(clip.nchannels)
-        )
+        def fade(get_frame, t):
+            samples = get_frame(t)
+            factor = np.minimum(t / self.duration, 1)
+            # Mono samples can be flat or have a channel axis. Align the fade
+            # with the time axis so (n, 1) samples never expand to (n, n).
+            if factor.ndim == 1 and np.ndim(samples) == 2:
+                factor = factor[:, np.newaxis]
+            return np.multiply(samples, factor)
 
-        return clip.transform(
-            lambda get_frame, t: get_factor(t, self.duration) * get_frame(t),
-        )
+        return clip.transform(fade)
