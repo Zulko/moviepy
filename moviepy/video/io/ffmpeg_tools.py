@@ -70,6 +70,9 @@ def ffmpeg_merge_video_audio(
 ):
     """Merges video file and audio file into one movie file.
 
+    Video is selected from ``videofile`` and audio from ``audiofile``, even if
+    either input contains both stream types.
+
     Parameters
     ----------
 
@@ -91,8 +94,10 @@ def ffmpeg_merge_video_audio(
     cmd = [
         FFMPEG_BINARY,
         "-y",
+        "-vn",
         "-i",
         ffmpeg_escape_filename(audiofile),
+        "-an",
         "-i",
         ffmpeg_escape_filename(videofile),
         "-vcodec",
