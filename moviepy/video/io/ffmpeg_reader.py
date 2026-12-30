@@ -161,7 +161,8 @@ class FFMPEG_VideoReader:
             {
                 "bufsize": self.bufsize,
                 "stdout": sp.PIPE,
-                "stderr": sp.PIPE,
+                # We only read stdout. A full stderr pipe would block decoding.
+                "stderr": sp.DEVNULL,
                 "stdin": sp.DEVNULL,
             }
         )
@@ -282,7 +283,6 @@ class FFMPEG_VideoReader:
             if self.proc.poll() is None:
                 self.proc.terminate()
                 self.proc.stdout.close()
-                self.proc.stderr.close()
                 self.proc.wait()
             self.proc = None
         if delete_lastread and hasattr(self, "last_read"):
