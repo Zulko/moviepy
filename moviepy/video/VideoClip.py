@@ -843,6 +843,11 @@ class VideoClip(Clip):
             alpha = clip_mask[y1_clip:y2_clip, x1_clip:x2_clip][..., None].astype(
                 np.float32
             )
+            # Masks are opacity in [0, 1], but interpolation can overshoot
+            # that range (e.g. bicubic rotation, see #2649). Clamp before
+            # blending so the result stays within [0, 255] instead of
+            # wrapping around in the uint8 conversion below.
+            np.clip(alpha, 0, 1, out=alpha)
 
             # To understand the math, think in "passing light" (see self.compose_mask)
             # if first layer is 100% opacity with 100 red photons, 0 green, 0 blue [100, 0, 0]
@@ -885,6 +890,10 @@ class VideoClip(Clip):
         bg = bg_copy[y1_bg:y2_bg, x1_bg:x2_bg].astype(np.float32)
         alpha_clip = clip_mask[y1_clip:y2_clip, x1_clip:x2_clip].astype(np.float32)
         alpha_bg = background_mask[y1_bg:y2_bg, x1_bg:x2_bg].astype(np.float32)
+        # Same clamp as above: out-of-range opacity from interpolation
+        # overshoot must not extrapolate the blend or the resulting mask.
+        np.clip(alpha_clip, 0, 1, out=alpha_clip)
+        np.clip(alpha_bg, 0, 1, out=alpha_bg)
 
         # Ensure alpha channels have the right shape for broadcasting
         if alpha_clip.ndim == 2:
@@ -918,6 +927,9 @@ class VideoClip(Clip):
         """
         ct = t - self.start  # clip time
         clip_mask = self.get_frame(ct).astype("float")
+        # Clamp interpolation overshoot so the composed mask stays a
+        # valid opacity in [0, 1] (see #2649).
+        np.clip(clip_mask, 0, 1, out=clip_mask)
 
         # numpy shape is H*W not W*H
         bg_h, bg_w = background_mask.shape
