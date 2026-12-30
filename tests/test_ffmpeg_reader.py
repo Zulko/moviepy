@@ -602,6 +602,13 @@ At least one output file must be specified"""
     assert d["audio_bitrate"] is None
 
 
+def test_readers_do_not_leave_stderr_pipes_unread():
+    # A decoder can block before returning the next frame if its error pipe fills.
+    with VideoFileClip("media/big_buck_bunny_432_433.webm") as clip:
+        assert clip.reader.proc.stderr is None
+        assert clip.audio.reader.proc.stderr is None
+
+
 def test_sequential_frame_pos():
     """test_video.mp4 contains 5 frames at 1 fps.
     Each frame is 1x1 pixels and the sequence is Red, Green, Blue, Black, White.

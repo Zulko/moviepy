@@ -119,7 +119,8 @@ class FFMPEG_AudioReader:
             {
                 "bufsize": self.buffersize,
                 "stdout": sp.PIPE,
-                "stderr": sp.PIPE,
+                # We only read stdout. A full stderr pipe would block decoding.
+                "stderr": sp.DEVNULL,
                 "stdin": sp.DEVNULL,
             }
         )
@@ -304,7 +305,6 @@ class FFMPEG_AudioReader:
             if self.proc.poll() is None:
                 self.proc.terminate()
                 self.proc.stdout.close()
-                self.proc.stderr.close()
                 self.proc.wait()
             self.proc = None
 
