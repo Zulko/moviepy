@@ -314,5 +314,52 @@ def test_concatenate_with_masks(util):
     )
 
 
+def test_compose_on_clamps_out_of_range_mask():
+    """Mask opacity outside [0, 1] must not wrap RGB values (#2649).
+
+    Bicubic interpolation (e.g. in Rotate) can overshoot the mask range,
+    producing values such as -0.12 and 1.23 at the edges, where the
+    rotated frame itself is the black border. Compositing must treat
+    those as 0 and 1 instead of extrapolating the blend past uint8.
+    """
+    background = np.full((1, 4, 3), 250, dtype=np.uint8)
+    mask = ImageClip(np.array([[-0.12, 0.0, 1.0, 1.23]]), is_mask=True)
+    clip = ColorClip((4, 1), color=(0, 0, 0)).with_mask(mask)
+
+    result, result_mask = clip.compose_on(background, 0)
+
+    expected = np.array(
+        [[[250, 250, 250], [250, 250, 250], [0, 0, 0], [0, 0, 0]]],
+        dtype=np.uint8,
+    )
+    np.testing.assert_array_equal(result, expected)
+    assert result_mask is None
+
+
+def test_compose_on_clamps_out_of_range_background_mask():
+    """Out-of-range background opacity must not wrap RGB or mask (#2649)."""
+    background = np.full((1, 2, 3), 250, dtype=np.uint8)
+    background_mask = np.array([[-0.12, 1.23]])
+    mask = ImageClip(np.array([[0.5, 0.5]]), is_mask=True)
+    clip = ColorClip((2, 1), color=(0, 0, 0)).with_mask(mask)
+
+    result, result_mask = clip.compose_on(background, 0, background_mask)
+
+    # Background opacity is treated as 0 and 1 respectively, so the
+    # half-opaque black clip gives 0 over transparency and 125 over 250.
+    expected = np.array([[[0, 0, 0], [125, 125, 125]]], dtype=np.uint8)
+    np.testing.assert_array_equal(result, expected)
+    np.testing.assert_array_equal(result_mask, np.array([[0.5, 1.0]]))
+
+
+def test_compose_mask_clamps_out_of_range_mask():
+    """Composed masks must stay valid opacity in [0, 1] (#2649)."""
+    mask_clip = ImageClip(np.array([[-0.12, 1.23]]), is_mask=True)
+
+    result = mask_clip.compose_mask(np.zeros((1, 2)), 0)
+
+    np.testing.assert_array_equal(result, np.array([[0.0, 1.0]]))
+
+
 if __name__ == "__main__":
     pytest.main()
