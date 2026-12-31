@@ -12,6 +12,7 @@ from moviepy.audio.AudioClip import (
     CompositeAudioClip,
     concatenate_audioclips,
 )
+from moviepy.audio.fx.AudioNormalize import AudioNormalize
 from moviepy.audio.io.AudioFileClip import AudioFileClip
 
 
@@ -174,6 +175,20 @@ def test_concatenate_audiofileclips(util):
     )
 
     assert concat_clip.duration == clip1.duration + clip2.duration
+
+
+@pytest.mark.parametrize("left", [0.0, 0.25])
+def test_normalization_uses_peak_across_channels(left):
+    def frame_function(t):
+        # The peak occurs on the second channel, in the last chunk.
+        return np.array([np.full_like(t, left, dtype=float), -0.5 * (t >= 0.75)]).T
+
+    clip = AudioClip(frame_function, fps=8, duration=1)
+    assert clip.max_volume(chunksize=4) == 0.5
+    np.testing.assert_allclose(clip.max_volume(stereo=True), [left, 0.5])
+
+    normalized = clip.with_effects([AudioNormalize()])
+    np.testing.assert_allclose(normalized.get_frame(0.875), [left * 2, -1])
 
 
 def test_audioclip_mono_max_volume(mono_wave):
