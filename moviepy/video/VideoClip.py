@@ -1828,7 +1828,7 @@ class TextClip(ImageClip):
         draw = ImageDraw.Draw(img)
 
         # Dont need allow break here, because we already breaked in caption
-        text_width, text_height = self.__find_text_size(
+        text_width, text_height, text_left = self.__find_text_size(
             text=text,
             font=font,
             font_size=font_size,
@@ -1858,11 +1858,10 @@ class TextClip(ImageClip):
         (ascent, _) = pil_font.getmetrics()
         y += ascent
 
-        # Add margins and stroke size to start point
-        y += top_margin
-        x += left_margin
-        y += stroke_width
-        x += stroke_width
+        # The bounding box includes both the stroke and any glyphs that
+        # extend to the left of the baseline anchor.
+        x += left_margin - text_left
+        y += top_margin + stroke_width
 
         draw.multiline_text(
             xy=(x, y),
@@ -1953,8 +1952,8 @@ class TextClip(ImageClip):
         spacing,
         max_width=None,
         allow_break=False,
-    ) -> tuple[int, int]:
-        """Find *real* dimensions a text will occupy, return a tuple (width, height)
+    ) -> tuple[int, int, float]:
+        """Return the text width, height and left edge relative to the anchor.
 
         .. note::
             Text height calculation is quite complex due to how `Pillow` works.
@@ -2038,7 +2037,7 @@ class TextClip(ImageClip):
         paddings = real_font_size + stroke_width * 2
         height = int(lines_height + paddings)
 
-        return (int(right - left), height)
+        return (int(right - left), height, left)
 
     def __multiline_spacing(
         self,
@@ -2083,7 +2082,7 @@ class TextClip(ImageClip):
         # Try find best size using bisection
         while min_font_size < max_font_size:
             avg_font_size = int((max_font_size + min_font_size) // 2)
-            text_width, text_height = self.__find_text_size(
+            text_width, text_height, _ = self.__find_text_size(
                 text,
                 font,
                 avg_font_size,
@@ -2100,7 +2099,7 @@ class TextClip(ImageClip):
                 max_font_size = avg_font_size - 1
 
         # Check if the last font size tested fits within the given width and height
-        text_width, text_height = self.__find_text_size(
+        text_width, text_height, _ = self.__find_text_size(
             text,
             font,
             min_font_size,

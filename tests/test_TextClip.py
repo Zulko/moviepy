@@ -134,6 +134,24 @@ def test_label_autosizing(util):
     assert not np.allclose(last_three_columns, [0, 0, 0], rtol=0.01)
 
 
+@pytest.mark.parametrize("stroke_width", [0, 3])
+def test_label_preserves_left_overhang(util, stroke_width):
+    # The descender of "j" extends to the left of the baseline anchor.
+    options = dict(
+        font=util.FONT,
+        text="jacket",
+        font_size=64,
+        color="white",
+        stroke_width=stroke_width,
+        stroke_color="red",
+    )
+    label = TextClip(**options)
+    padded = TextClip(**options, margin=(8, 0))
+
+    expected = np.pad(label.mask.get_frame(0), ((0, 0), (8, 8)))
+    np.testing.assert_array_equal(padded.mask.get_frame(0), expected)
+
+
 def test_no_font(util):
     # Try make a clip with default font
     clip = TextClip(text="Hello world !", font_size=20, color="white")
