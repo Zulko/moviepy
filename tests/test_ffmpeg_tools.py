@@ -12,6 +12,7 @@ from moviepy.video.io.ffmpeg_tools import (
     ffmpeg_version,
 )
 from moviepy.video.io.VideoFileClip import VideoFileClip
+from moviepy.video.VideoClip import BitmapClip
 
 
 def test_ffmpeg_extract_subclip(util):
@@ -46,6 +47,21 @@ def test_ffmpeg_extract_subclip(util):
             shutil.rmtree(extract_subclip_tempdir)
         except PermissionError:
             pass
+
+
+def test_ffmpeg_extract_subclip_after_seek(tmp_path):
+    source = tmp_path / "source.mp4"
+    output = tmp_path / "cut.mp4"
+    # Every frame is a keyframe so stream copying can seek exactly.
+    frames = [["OO", "OO"]] * 20 + [["WW", "WW"]] * 10
+    with BitmapClip(frames, fps=10) as clip:
+        clip.write_videofile(source, ffmpeg_params=["-g", "1"], logger=None)
+
+    ffmpeg_extract_subclip(source, 2, 2.5, outputfile=output, logger=None)
+
+    with VideoFileClip(output, audio=False) as cut:
+        assert cut.duration == pytest.approx(0.5, abs=0.01)
+        assert cut.get_frame(0).mean() > 240
 
 
 def test_ffmpeg_resize(util):
