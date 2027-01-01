@@ -15,7 +15,10 @@ from moviepy.tools import ffmpeg_escape_filename, subprocess_call
 def ffmpeg_extract_subclip(
     inputfile, start_time, end_time, outputfile=None, logger="bar"
 ):
-    """Makes a new video file playing video file between two times.
+    """Copy a time range from a video file without re-encoding.
+
+    The output timeline is relative to the seek point. Exact cut boundaries
+    depend on the keyframes and packet timestamps of the input streams.
 
     Parameters
     ----------
@@ -45,6 +48,7 @@ def ffmpeg_extract_subclip(
         "%0.2f" % start_time,
         "-i",
         ffmpeg_escape_filename(inputfile),
+        # Keep timestamps relative to the seek point so -t measures clip duration.
         "-t",
         "%0.2f" % (end_time - start_time),
         "-map",
@@ -53,7 +57,6 @@ def ffmpeg_extract_subclip(
         "copy",
         "-acodec",
         "copy",
-        "-copyts",
         ffmpeg_escape_filename(outputfile),
     ]
     subprocess_call(cmd, logger=logger)
