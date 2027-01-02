@@ -193,7 +193,8 @@ class FramesMatches(list):
         --------
         >>> matching_frames = FramesMatches.load("somefile")
         """
-        arr = np.loadtxt(filename)
+        # Preserve the row axis even when only one match was saved.
+        arr = np.loadtxt(filename, ndmin=2)
         mfs = [FramesMatch(*e) for e in arr]
         return FramesMatches(mfs)
 
