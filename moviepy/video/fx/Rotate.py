@@ -185,6 +185,9 @@ class Rotate(Effect):
                 angle = math.degrees(angle)
 
             angle %= 360
+            # A centered half turn fills the same canvas with no resampling.
+            if angle == 180 and self.center is None and self.translate is None:
+                return im[::-1, ::-1]
             if not self.center and not self.translate and not self.bg_color:
                 if (angle == 0) and self.expand:
                     return im
@@ -194,8 +197,6 @@ class Rotate(Effect):
                 elif (angle == 270) and self.expand:
                     transpose = [1, 0] if len(im.shape) == 2 else [1, 0, 2]
                     return np.transpose(im, axes=transpose)[:, ::-1]
-                elif (angle == 180) and self.expand:
-                    return im[::-1, ::-1]
 
             return self.rotate_frame(
                 im,
