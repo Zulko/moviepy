@@ -944,6 +944,17 @@ def test_rotate(
         assert (pixel == expected_pixel).all()
 
 
+@pytest.mark.parametrize("bg_color", [None, (100, 100, 100)])
+def test_rotate_half_turn_without_expansion(bg_color):
+    frame = np.arange(18, dtype=np.uint8).reshape(2, 3, 3)
+    mask = np.arange(6).reshape(2, 3) / 5
+    clip = ImageClip(frame).with_mask(ImageClip(mask, is_mask=True))
+    rotated = clip.with_effects([vfx.Rotate(180, expand=False, bg_color=bg_color)])
+
+    np.testing.assert_array_equal(rotated.get_frame(0), np.rot90(frame, 2))
+    np.testing.assert_array_equal(rotated.mask.get_frame(0), np.rot90(mask, 2))
+
+
 def test_rotate_nonstandard_angles(util):
     # Test rotate with color clip
     clip = ColorClip([600, 400], [150, 250, 100]).with_duration(1).with_fps(5)
