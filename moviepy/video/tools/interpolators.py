@@ -187,7 +187,8 @@ class Trajectory:
 
         Trajectory : new instance loaded from text file.
         """
-        arr = np.loadtxt(filename, delimiter="\t")
+        # Keep one sample as a row so each coordinate remains a sequence.
+        arr = np.loadtxt(filename, delimiter="\t", ndmin=2)
         tt, xx, yy = arr.T
         return Trajectory(1.0 * tt / 1000, xx, yy)
 
@@ -230,7 +231,7 @@ class Trajectory:
 
         list : List of trajectories loaded from the file.
         """
-        arr = np.loadtxt(filename, delimiter="\t").T
+        arr = np.loadtxt(filename, delimiter="\t", ndmin=2).T
         Nlines = arr.shape[0]
         return [
             Trajectory(tt=1.0 * a[0] / 1000, xx=a[1], yy=a[2])

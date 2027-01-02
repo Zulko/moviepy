@@ -209,6 +209,13 @@ def test_FramesMatches_filter():
         assert frames_match == expected_matching_frames[i]
 
 
+def test_FramesMatches_single_row(tmp_path):
+    path = tmp_path / "match.txt"
+    matches = FramesMatches([FramesMatch(0, 1, 0.25, 0.5)])
+    matches.save(path)
+    assert FramesMatches.load(path) == matches
+
+
 def test_FramesMatches_save_load(util):
     input_matching_frames = [
         FramesMatch(1, 2, 0, 0),
@@ -898,6 +905,22 @@ def test_Trajectory_addy():
     assert len(trajectory.yy) == 2
     assert trajectory.yy[0] == 1
     assert trajectory.yy[1] == 2
+
+
+def test_Trajectory_single_point(tmp_path):
+    path = tmp_path / "point.txt"
+    trajectory = Trajectory([0.5], [10], [20])
+    trajectory.to_file(path)
+    assert list(Trajectory.from_file(path).txy()) == [(0.5, 10, 20)]
+
+
+def test_Trajectory_single_point_list(tmp_path):
+    path = tmp_path / "points.txt"
+    trajectory = Trajectory([0.5], [10], [20])
+    Trajectory.save_list([trajectory, trajectory.addx(1)], path)
+    first, second = Trajectory.load_list(path)
+    assert list(first.txy()) == [(0.5, 10, 20)]
+    assert list(second.txy()) == [(0.5, 11, 20)]
 
 
 def test_Trajectory_from_to_file(util):
